@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Lista de Pedidos{% endblock %}
+
+{% block header_title %}Lista de Pedidos{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Pedidos</h2>
+    
+    {% if pedidos %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Código</th>
+                <th>Fecha Creación</th>
+                <th>Monto Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in pedidos %}
+            <tr>
+                <td>{{ pedido.id }}</td>
+                <td><strong>{{ pedido.codigo }}</strong></td>
+                <td>{{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                <td>${{ pedido.monto_total }}</td>
+                <td>
+                    {% if pedido.estado == 'PEND' %}
+                        <span class="badge badge-warning">Pendiente</span>
+                    {% elif pedido.estado == 'PAG' %}
+                        <span class="badge badge-success">Pagado</span>
+                    {% elif pedido.estado == 'CANC' %}
+                        <span class="badge badge-danger">Cancelado</span>
+                    {% else %}
+                        <span class="badge badge-info">{{ pedido.estado }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'pedido-detail-html' pedido.id %}" class="btn btn-primary">Ver Detalle</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-warning">
+        No hay pedidos registrados.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

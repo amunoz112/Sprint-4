@@ -1,0 +1,45 @@
+_format_version: "2.1"
+
+services:
+  - name: productos_service
+    host: productos_upstream
+    protocol: http
+    routes:
+      - name: productos
+        paths:
+          - /api/productos
+        strip_path: false
+
+  - name: pedidos_service
+    host: pedidos_upstream
+    protocol: http
+    routes:
+      - name: pedidos
+        paths:
+          - /pedidos
+        strip_path: false
+
+  - name: items_service
+    host: items_upstream
+    protocol: http
+    routes:
+      - name: items
+        paths:
+          - /items
+        strip_path: false
+    
+upstreams:
+  - name: productos_upstream
+    targets:
+      - target: <PRODUCTOS_HOST>:8080
+        weight: 100
+
+  - name: pedidos_upstream
+    targets:
+      - target: <PEDIDOS_HOST>:8080
+        weight: 100
+
+  - name: items_upstream
+    targets:
+      - target: <ITEMS_HOST>:8080
+        weight: 100

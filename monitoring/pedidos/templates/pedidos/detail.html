@@ -1,0 +1,152 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Detalle de Pedido - {{ pedido.codigo }}{% endblock %}
+
+{% block header_title %}Detalle de Pedido{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Información del Pedido</h2>
+    
+    <div class="info-grid">
+        <div class="info-item">
+            <label>Código</label>
+            <value>{{ pedido.codigo }}</value>
+        </div>
+        <div class="info-item">
+            <label>Fecha Creación</label>
+            <value>{{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</value>
+        </div>
+        <div class="info-item">
+            <label>Monto Total</label>
+            <value>${{ pedido.monto_total }}</value>
+        </div>
+        <div class="info-item">
+            <label>Estado</label>
+            <value>
+                {% if pedido.estado == 'PEND' %}
+                    <span class="badge badge-warning">Pendiente</span>
+                {% elif pedido.estado == 'PAG' %}
+                    <span class="badge badge-success">Pagado</span>
+                {% elif pedido.estado == 'CANC' %}
+                    <span class="badge badge-danger">Cancelado</span>
+                {% else %}
+                    <span class="badge badge-info">{{ pedido.estado }}</span>
+                {% endif %}
+            </value>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Validación de Stock</h2>
+    
+    {% if stock_validation.todos_los_items_tienen_stock %}
+    <div class="alert alert-success">
+        <strong>✓ Todo en orden:</strong> Todos los items tienen suficiente stock disponible.
+    </div>
+    {% else %}
+    <div class="alert alert-danger">
+        <strong>⚠ Problemas de stock detectados:</strong> Se encontraron {{ stock_validation.cantidad_problemas }} problema(s) de stock.
+    </div>
+    
+    {% if stock_validation.problemas_stock %}
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad Requerida</th>
+                <th>Cantidad Disponible</th>
+                <th>Faltante</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for problema in stock_validation.problemas_stock %}
+            <tr>
+                <td>
+                    {% if problema.producto_nombre %}
+                        <strong>{{ problema.producto_nombre }}</strong>
+                    {% else %}
+                        <span class="badge badge-danger">Producto ID: {{ problema.producto_id }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ problema.cantidad_requerida }}</td>
+                <td>{{ problema.cantidad_disponible|default:"N/A" }}</td>
+                <td>
+                    {% if problema.faltante %}
+                        <span class="badge badge-danger">Faltan {{ problema.faltante }}</span>
+                    {% else %}
+                        <span class="badge badge-warning">{{ problema.error }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Items del Pedido ({{ total_items }})</h2>
+    
+    {% if items %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID Item</th>
+                <th>Producto</th>
+                <th>Cantidad Requerida</th>
+                <th>Precio Unitario</th>
+                <th>Subtotal</th>
+                <th>Stock Disponible</th>
+                <th>Estado Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.id }}</td>
+                <td>
+                    {% if item.producto %}
+                        <strong>{{ item.producto.nombre }}</strong><br>
+                        <small style="color: #666;">{{ item.producto.descripcion|truncatewords:10 }}</small>
+                    {% else %}
+                        <span class="badge badge-danger">Producto no encontrado (ID: {{ item.producto_id }})</span>
+                    {% endif %}
+                </td>
+                <td><strong>{{ item.cantidad_requerida }}</strong></td>
+                <td>${{ item.precio_unitario }}</td>
+                <td><strong>${{ item.subtotal }}</strong></td>
+                <td>
+                    {% if item.producto %}
+                        {{ item.producto.cantidad_en_stock }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.stock_suficiente == True %}
+                        <span class="badge badge-success">Suficiente</span>
+                    {% elif item.stock_suficiente == False %}
+                        <span class="badge badge-danger">Insuficiente</span>
+                    {% else %}
+                        <span class="badge badge-warning">No disponible</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-warning">
+        Este pedido no tiene items asociados.
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'pedido-list-html' %}" class="btn btn-primary">← Volver a Lista</a>
+</div>
+{% endblock %}
+

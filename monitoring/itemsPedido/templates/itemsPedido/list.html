@@ -1,0 +1,74 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Lista de Items{% endblock %}
+
+{% block header_title %}Lista de Items{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Items de Pedidos</h2>
+    
+    {% if items %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID Item</th>
+                <th>Pedido</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Subtotal</th>
+                <th>Stock Disponible</th>
+                <th>Estado Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.id }}</td>
+                <td>
+                    <a href="{% url 'pedido-detail-html' item.pedido_id %}">
+                        <strong>{{ item.pedido_codigo }}</strong>
+                    </a>
+                </td>
+                <td>
+                    {% if item.producto %}
+                        <strong>{{ item.producto.nombre }}</strong><br>
+                        <small style="color: #666;">{{ item.producto.descripcion|truncatewords:10 }}</small>
+                    {% else %}
+                        <span class="badge badge-danger">Producto no encontrado (ID: {{ item.producto_id }})</span>
+                    {% endif %}
+                </td>
+                <td>{{ item.cantidad }}</td>
+                <td>${{ item.precio_unitario }}</td>
+                <td><strong>${{ item.subtotal }}</strong></td>
+                <td>
+                    {% if item.producto %}
+                        {{ item.producto.cantidad }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.producto %}
+                        {% if item.producto.cantidad >= item.cantidad %}
+                            <span class="badge badge-success">Suficiente</span>
+                        {% else %}
+                            <span class="badge badge-danger">Insuficiente</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge badge-warning">N/A</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-warning">
+        No hay items registrados.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
